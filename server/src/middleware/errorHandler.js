@@ -29,9 +29,9 @@ const errorHandler = (err, req, res, _next) => {
   }
 
   // Malformed JSON body
-  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
-    return res.status(400).json({ error: "Invalid JSON payload" });
-  }
+  if (err instanceof SyntaxError && err.status === 400) {
+  return res.status(400).json({ error: "Invalid JSON payload" });
+}
 
   console.error("Unhandled error:", err);
   return res.status(err.statusCode || 500).json({

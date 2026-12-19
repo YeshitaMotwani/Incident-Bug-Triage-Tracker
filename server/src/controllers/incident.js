@@ -48,10 +48,12 @@ const listIncidents = async (req, res, next) => {
     const { q, status, severity, service, sort } = req.query;
     const filter = {};
 
-    if (status) filter.status = status;
-    if (severity) filter.severity = severity;
-    if (service) filter.service = new RegExp(`^${escapeRegex(service.trim())}$`, "i");
-    if (q && q.trim()) {
+    if (typeof status === "string" && status) filter.status = status;
+    if (typeof severity === "string" && severity) filter.severity = severity;
+    if (typeof service === "string" && service.trim()) {
+      filter.service = new RegExp(`^${escapeRegex(service.trim())}$`, "i");
+    }
+    if (typeof q === "string" && q.trim()) {
       const regex = new RegExp(escapeRegex(q.trim()), "i");
       filter.$or = [
         { title: regex },
@@ -120,9 +122,18 @@ const updateIncident = async (req, res, next) => {
 
     const parsed = updateIncidentSchema.parse(req.body);
 
-    if (parsed.status === "resolved") {
+    const existing = await Incident.findById(id);
+    if (!existing) {
+      return res.status(404).json({ error: "Incident not found" });
+    }
+
+    if (parsed.status === "resolved" && existing.status !== "resolved") {
       parsed.resolvedAt = new Date();
-    } else if (parsed.status && parsed.status !== "resolved") {
+    } else if (
+      parsed.status &&
+      parsed.status !== "resolved" &&
+      existing.status === "resolved"
+    ) {
       parsed.resolvedAt = null;
     }
 
@@ -130,10 +141,6 @@ const updateIncident = async (req, res, next) => {
       new: true,
       runValidators: true,
     });
-
-    if (!incident) {
-      return res.status(404).json({ error: "Incident not found" });
-    }
 
     res.json(incident);
   } catch (err) {
@@ -193,4 +200,4 @@ module.exports = {
   updateIncident,
   addNote,
   deleteIncident,
-};  
+};
