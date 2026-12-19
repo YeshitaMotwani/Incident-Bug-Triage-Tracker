@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 
 const EMPTY_FORM = {
@@ -27,7 +27,16 @@ export default function IncidentModal({ incident, onClose, onSave, onAddNote }) 
   const [note, setNote] = useState({ author: "", body: "" });
   const [submitting, setSubmitting] = useState(false);
   const [noteSubmitting, setNoteSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
+  const [noteError, setNoteError] = useState("");
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   const handleField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -35,10 +44,10 @@ export default function IncidentModal({ incident, onClose, onSave, onAddNote }) 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
+    setFormError("");
 
     if (!form.title.trim() || !form.description.trim() || !form.service.trim()) {
-      setError("Title, service, and description are required.");
+      setFormError("Title, service, and description are required.");
       return;
     }
 
@@ -47,7 +56,7 @@ export default function IncidentModal({ incident, onClose, onSave, onAddNote }) 
       await onSave(form, incident?._id);
       onClose();
     } catch (err) {
-      setError(err.message);
+      setFormError(err.message);
     } finally {
       setSubmitting(false);
     }
@@ -55,10 +64,10 @@ export default function IncidentModal({ incident, onClose, onSave, onAddNote }) 
 
   const handleNoteSubmit = async (e) => {
     e.preventDefault();
-    setError("");
+    setNoteError("");
 
     if (!note.author.trim() || !note.body.trim()) {
-      setError("Both author and note text are required.");
+      setNoteError("Both author and note text are required.");
       return;
     }
 
@@ -70,7 +79,7 @@ export default function IncidentModal({ incident, onClose, onSave, onAddNote }) 
       });
       setNote({ author: "", body: "" });
     } catch (err) {
-      setError(err.message);
+      setNoteError(err.message);
     } finally {
       setNoteSubmitting(false);
     }
@@ -78,17 +87,25 @@ export default function IncidentModal({ incident, onClose, onSave, onAddNote }) 
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+      <div
+        className="modal"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="incident-modal-title"
+      >
         <div className="modal-header">
-          <h2>{isEditing ? "Edit Incident" : "Log New Incident"}</h2>
+          <h2 id="incident-modal-title">
+            {isEditing ? "Edit Incident" : "Log New Incident"}
+          </h2>
           <button type="button" className="btn btn-icon" onClick={onClose} aria-label="Close modal">
             <X size={18} />
           </button>
         </div>
 
-        {error && (
+        {formError && (
           <div className="banner-error" role="alert">
-            <span>{error}</span>
+            <span>{formError}</span>
           </div>
         )}
 
@@ -97,6 +114,7 @@ export default function IncidentModal({ incident, onClose, onSave, onAddNote }) 
             <label htmlFor="inc-title">Title *</label>
             <input
               id="inc-title"
+              autoFocus
               className="input"
               maxLength={120}
               placeholder="e.g., Auth token timeout on checkout"
@@ -187,6 +205,12 @@ export default function IncidentModal({ incident, onClose, onSave, onAddNote }) 
         {isEditing && (
           <div className="notes-section">
             <h3>Triage Notes ({incident.notes?.length || 0})</h3>
+
+            {noteError && (
+              <div className="banner-error" role="alert">
+                <span>{noteError}</span>
+              </div>
+            )}
 
             {incident.notes?.length > 0 && (
               <div className="note-list">

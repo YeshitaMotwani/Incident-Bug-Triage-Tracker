@@ -168,13 +168,14 @@ export default function App() {
       />
 
       {modalOpen && (
-        <IncidentModal
-          incident={activeIncident}
-          onClose={() => setModalOpen(false)}
-          onSave={handleSave}
-          onAddNote={handleAddNote}
-        />
-      )}
+  <IncidentModal
+    key={activeIncident?._id || "new"}
+    incident={activeIncident}
+    onClose={() => setModalOpen(false)}
+    onSave={handleSave}
+    onAddNote={handleAddNote}
+  />
+)}
     </main>
   );
 }
