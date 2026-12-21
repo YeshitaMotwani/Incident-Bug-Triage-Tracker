@@ -4,6 +4,8 @@ import StatsBar from "./components/StatsBar";
 import FilterBar from "./components/FilterBar";
 import IncidentList from "./components/IncidentList";
 import IncidentModal from "./components/IncidentModal";
+import ServiceBreakdown from "./components/ServiceBreakdown";
+import { exportIncidentsCsv } from "./utils/exportCsv";
 import {
   addIncidentNote,
   createIncident,
@@ -31,7 +33,10 @@ export default function App() {
   const [activeIncident, setActiveIncident] = useState(null);
 
   const hasActiveFilters = Boolean(
-    filters.q.trim() || filters.status || filters.severity || filters.sort !== "newest"
+    filters.q.trim() ||
+    filters.status ||
+    filters.severity ||
+    filters.sort !== "newest",
   );
 
   const loadData = useCallback(async () => {
@@ -129,7 +134,11 @@ export default function App() {
           </div>
         </div>
 
-        <button type="button" className="btn btn-primary" onClick={handleOpenCreate}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={handleOpenCreate}
+        >
           <Plus size={17} />
           Log Incident
         </button>
@@ -150,12 +159,15 @@ export default function App() {
       )}
 
       <StatsBar stats={stats} />
+      <ServiceBreakdown services={stats?.byService} />
 
       <FilterBar
         filters={filters}
         onChange={handleFilterChange}
         onReset={() => setFilters(DEFAULT_FILTERS)}
         hasActiveFilters={hasActiveFilters}
+        onExport={() => exportIncidentsCsv(incidents)}
+        canExport={!loading && incidents.length > 0}
       />
 
       <IncidentList
@@ -168,14 +180,14 @@ export default function App() {
       />
 
       {modalOpen && (
-  <IncidentModal
-    key={activeIncident?._id || "new"}
-    incident={activeIncident}
-    onClose={() => setModalOpen(false)}
-    onSave={handleSave}
-    onAddNote={handleAddNote}
-  />
-)}
+        <IncidentModal
+          key={activeIncident?._id || "new"}
+          incident={activeIncident}
+          onClose={() => setModalOpen(false)}
+          onSave={handleSave}
+          onAddNote={handleAddNote}
+        />
+      )}
     </main>
   );
 }

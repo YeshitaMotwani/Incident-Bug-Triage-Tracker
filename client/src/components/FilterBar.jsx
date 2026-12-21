@@ -1,6 +1,13 @@
-import { Search, X } from "lucide-react";
+import { Download, Search, X } from "lucide-react";
 
-export default function FilterBar({ filters, onChange, onReset, hasActiveFilters }) {
+export default function FilterBar({
+  filters,
+  onChange,
+  onReset,
+  hasActiveFilters,
+  onExport,
+  canExport,
+}) {
   return (
     <section className="filter-bar" aria-label="Filter incidents">
       <div className="search-box">
@@ -56,6 +63,17 @@ export default function FilterBar({ filters, onChange, onReset, hasActiveFilters
           Clear
         </button>
       )}
+
+      <button
+        type="button"
+        className="btn btn-secondary"
+        onClick={onExport}
+        disabled={!canExport}
+        title="Export visible incidents to CSV"
+      >
+        <Download size={15} />
+        Export CSV
+      </button>
     </section>
   );
 }

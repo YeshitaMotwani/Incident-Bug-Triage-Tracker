@@ -485,3 +485,64 @@ tbody tr:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Service Breakdown */
+.breakdown-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.25rem;
+}
+
+.breakdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.breakdown-header h2 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.breakdown-header span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.breakdown-list {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.breakdown-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 160px) 1fr 28px;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.breakdown-track {
+  height: 8px;
+  background: var(--bg);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.breakdown-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.breakdown-count {
+  text-align: right;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
