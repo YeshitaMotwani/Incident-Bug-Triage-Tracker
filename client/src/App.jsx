@@ -15,6 +15,8 @@ import {
   fetchStats,
   updateIncident,
 } from "./api/incidents";
+import AuthModal from "./components/AuthModal";
+import { clearToken, fetchCurrentUser, getToken, setToken } from "./api/auth";
 
 const DEFAULT_FILTERS = {
   q: "",
@@ -31,7 +33,30 @@ export default function App() {
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [activeIncident, setActiveIncident] = useState(null);
+  const [user, setUser] = useState(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
 
+  useEffect(() => {
+    const token = getToken();
+    if (!token) return;
+    fetchCurrentUser(token)
+      .then(setUser)
+      .catch(() => {
+        clearToken();
+        setUser(null);
+      });
+  }, []);
+
+  const handleAuthSuccess = ({ token, user: loggedInUser }) => {
+    setToken(token);
+    setUser(loggedInUser);
+    setAuthModalOpen(false);
+  };
+
+  const handleLogout = () => {
+    clearToken();
+    setUser(null);
+  };
   const hasActiveFilters = Boolean(
     filters.q.trim() ||
     filters.status ||
@@ -68,6 +93,10 @@ export default function App() {
   };
 
   const handleOpenCreate = () => {
+    if (!user) {
+      setAuthModalOpen(true);
+      return;
+    }
     setActiveIncident(null);
     setModalOpen(true);
   };
@@ -142,6 +171,24 @@ export default function App() {
           <Plus size={17} />
           Log Incident
         </button>
+
+        {user ? (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleLogout}
+          >
+            Sign Out ({user.name})
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setAuthModalOpen(true)}
+          >
+            Sign In
+          </button>
+        )}
       </header>
 
       {error && (
@@ -188,6 +235,14 @@ export default function App() {
           onAddNote={handleAddNote}
         />
       )}
+
+      {authModalOpen && (
+        <AuthModal
+          onClose={() => setAuthModalOpen(false)}
+          onSuccess={handleAuthSuccess}
+        />
+      )}
+      
     </main>
   );
 }

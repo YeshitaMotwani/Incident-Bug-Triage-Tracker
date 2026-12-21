@@ -1,7 +1,8 @@
 const dotenv = require("dotenv");
 const mongoose = require("mongoose");
 const Incident = require("./models/Incident");
-
+const bcrypt = require("bcryptjs");
+const User = require("./models/User");
 dotenv.config();
 
 const now = Date.now();
@@ -150,6 +151,18 @@ async function seed() {
   }
 
   await mongoose.connect(process.env.MONGO_URI);
+  const demoEmail = "demo@pulsetriage.dev";
+  const demoPassword = "Password123!";
+  const existingDemo = await User.findOne({ email: demoEmail });
+  if (!existingDemo) {
+    const passwordHash = await bcrypt.hash(demoPassword, 10);
+    await User.create({
+      name: "Demo Engineer",
+      email: demoEmail,
+      passwordHash,
+    });
+    console.log(`Seeded demo user: ${demoEmail} / ${demoPassword}`);
+  }
   await Incident.deleteMany({});
   await Incident.insertMany(sampleIncidents, { timestamps: false });
 
