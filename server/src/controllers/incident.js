@@ -9,12 +9,18 @@ const {
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // GET /api/incidents/stats
+// GET /api/incidents/stats
 const getStats = async (req, res, next) => {
   try {
     const [summary] = await Incident.aggregate([
       {
         $facet: {
           byStatus: [{ $group: { _id: "$status", count: { $sum: 1 } } }],
+          byService: [
+            { $group: { _id: "$service", count: { $sum: 1 } } },
+            { $sort: { count: -1, _id: 1 } },
+            { $limit: 6 },
+          ],
           criticalActive: [
             { $match: { severity: "critical", status: { $ne: "resolved" } } },
             { $count: "count" },
@@ -30,6 +36,10 @@ const getStats = async (req, res, next) => {
       investigating: 0,
       resolved: 0,
       criticalActive: summary.criticalActive[0]?.count || 0,
+      byService: summary.byService.map((item) => ({
+        service: item._id,
+        count: item.count,
+      })),
     };
 
     for (const item of summary.byStatus) {
@@ -41,7 +51,6 @@ const getStats = async (req, res, next) => {
     next(err);
   }
 };
-
 // GET /api/incidents?q=&status=&severity=&service=&sort=
 const listIncidents = async (req, res, next) => {
   try {
